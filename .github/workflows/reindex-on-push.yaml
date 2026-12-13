@@ -1,0 +1,18 @@
+# Copy to .github/workflows/ in a repository that the Source Code Analyzer has indexed.
+# Repository secrets needed: ANALYZER_URL (http://<host>:8000) and REINDEX_TOKEN.
+name: Refresh Source Code Analyzer index
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  reindex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the analyzer to index the new commits
+        run: |
+          curl --fail --silent --show-error --max-time 600 \
+            -X POST "${{ secrets.ANALYZER_URL }}/reindex" \
+            -H "X-Reindex-Token: ${{ secrets.REINDEX_TOKEN }}" \
+            --data-urlencode "repo_url=https://github.com/${{ github.repository }}"
